@@ -237,8 +237,10 @@ struct IntegrationTests {
         ad.reachedScreen()
         #expect(await waitUntil { delegate.events.contains("impression") })
         await inPage(ad, "window.skip(1500)")
-        #expect(await waitUntil { delegate.endReasons == [.skipped] })
         #expect(await waitUntil { self.events(for: "vid-skip").contains("skip") })
+        #expect(!ad.hasEnded, "the end card is on screen")
+        await inPage(ad, "window.closeEndCard()")
+        #expect(await waitUntil { delegate.endReasons == [.closed] })
         #expect(harness.server.beacons.first { $0.bidId == "vid-skip" && $0.event == "skip" }?.query["aph"] == "00:00:01.500")
         #expect(!events(for: "vid-skip").contains("complete"))
     }

@@ -65,14 +65,14 @@ struct UserPayload: Encodable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, email, emailHash
+        case id, email, emailSha256
     }
 
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(user.id, forKey: .id)
         try container.encodeIfPresent(user.email.flatMap { $0.isEmpty ? nil : $0 }, forKey: .email)
-        try container.encodeIfPresent(user.emailHash.flatMap { $0.isEmpty ? nil : $0 }, forKey: .emailHash)
+        try container.encodeIfPresent(user.emailSha256.flatMap { $0.isEmpty ? nil : $0 }, forKey: .emailSha256)
     }
 }
 
@@ -162,7 +162,7 @@ extension KontextVideo.User {
     var emptyFields: [String] {
         var fields = id.isEmpty ? ["id"] : []
         if email?.isEmpty == true { fields.append("email") }
-        if emailHash?.isEmpty == true { fields.append("emailHash") }
+        if emailSha256?.isEmpty == true { fields.append("emailSha256") }
         return fields
     }
 }

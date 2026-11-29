@@ -418,7 +418,7 @@ public final class VideoAd {
     /// overlay with a `duration` this is the way to end it earlier (the content ended, a seek); left alone,
     /// the SDK removes it when the duration elapses, with `didEnd(.completed)`. An overlay without one,
     /// like a pause ad, stays until this, the viewer's close control or `destroy()`. Before `show` and
-    /// after `didEnd` it does nothing. A linear ad ignores it: it ends by itself or by the viewer's Skip or
+    /// after `didEnd` it does nothing. A linear ad ignores it: it ends by itself or by the viewer's
     /// close, and `destroy()` is the way to force it off. Calling it on one is a programmer error, which
     /// stops a debug build and is logged in a release build. Not `throws`: nothing here can fail at run
     /// time, and a `try` would only hide that mistake behind a `try?`.

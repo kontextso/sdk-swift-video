@@ -488,7 +488,7 @@ struct VideoAdTests {
         send(ad, "video.firstQuartile", ["playhead": 2500])
         #expect(!ad.hasEnded, "still running")
         // A genuine end later: exactly one didEnd.
-        send(ad, "video.skip", ["playhead": 3000])
+        send(ad, "ad.close", ["reason": "close"])
         #expect(await waitUntil { delegate.endReasons == [.skipped] })
         await sleepMs(100)
         #expect(delegate.endReasons == [.skipped], "one terminal callback")
@@ -656,14 +656,18 @@ struct VideoAdTests {
         #expect(delegate.endReasons == [.completed] && ad.isCompleted)
     }
 
-    @Test func skipEndsWithSkipped() async throws {
+    @Test func aSkipKeepsTheAdOnItsEndCardAndClosingThatEndsItClosed() async throws {
         let (ad, delegate, _) = try await makeAd(Fixtures.linearAd(id: "i7"))
         try presentLinear(ad)
         send(ad, "video.start", ["playhead": 0])
         send(ad, "video.skip", ["playhead": 6000])
-        #expect(await waitUntil { delegate.endReasons == [.skipped] })
+        #expect(await harness.beaconArrives("skip"))
+        #expect(!ad.hasEnded && delegate.endReasons.isEmpty, "the end card is on screen")
+        send(ad, "ad.close", ["reason": "close"])
+        #expect(await waitUntil { delegate.endReasons == [.closed] })
+        #expect(!ad.isCompleted, "skipped, not watched to the end")
         let fired = await beacons()
-        #expect(fired.contains("skip"))
+        #expect(fired.filter { $0 == "skip" }.count == 1 && fired.contains("close"), "one skip, then the close: \(fired)")
         #expect(!fired.contains("overlayViewDuration"), "linear ads have no view duration")
         #expect(harness.server.beacons.first { $0.event == "skip" }?.query["aph"] == "00:00:06.000")
     }
@@ -680,7 +684,7 @@ struct VideoAdTests {
         #expect(presented.prefersStatusBarHidden)
         ad.reachedScreen()   // UIKit's completion
         send(ad, "video.start", ["playhead": 0])
-        send(ad, "video.skip", ["playhead": 1000])
+        send(ad, "ad.close", ["reason": "close"])
         #expect(await waitUntil { delegate.endReasons == [.skipped] })
         // The package test runner has no window scene, so UIKit never finishes a transition here; the
         // SDK's request to dismiss is what can be checked. The example's --demo run covers the real thing.
@@ -846,7 +850,7 @@ struct VideoAdTests {
         #expect(await waitUntil { self.harness.server.beacons.contains { $0.event == "skip" } })
         let fired = await beacons()
         #expect(fired.filter { $0 == "progress" }.count == 1, "the 5000 ms checkpoint the skip passed, once: \(fired)")
-        #expect(late.hasEnded)
+        #expect(!late.hasEnded, "a skip leaves the end card on screen")
     }
 
     @Test func aSkipBeforeTheCheckpointFiresNoProgress() async throws {
@@ -925,7 +929,7 @@ struct VideoAdTests {
         ad.dismiss()
         #expect(assertions.all.count == 1, "stops a debug build: \(assertions.all)")
         #expect(delegate.endReasons.isEmpty, "still on screen")
-        send(ad, "video.skip", ["playhead": 1000])
+        send(ad, "ad.close", ["reason": "close"])
         #expect(await waitUntil { delegate.endReasons == [.skipped] })
     }
 

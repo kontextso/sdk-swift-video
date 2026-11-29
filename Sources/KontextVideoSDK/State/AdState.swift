@@ -38,6 +38,8 @@ struct AdState: Equatable {
     private(set) var hasImpression = false
     /// The creative ran to its end (`isCompleted`).
     private(set) var isCompleted = false
+    /// The viewer skipped the video: its end card is on screen until they close it.
+    private(set) var isSkipped = false
     /// What broke, for the `didFail` that `end(.failed)` delivers first.
     private(set) var failure: VideoAdError?
     /// The ad video is playing (from `video.start`, not while paused, over at `complete`): the only time a video
@@ -50,6 +52,7 @@ struct AdState: Equatable {
 
     /// Records that the creative ran to its end. Once; never undone.
     mutating func markCompleted() { isCompleted = true }
+    mutating func markSkipped() { isSkipped = true }
 
     /// Records the impression, and says whether this was the first time: only then does it fire.
     mutating func markImpression() -> Bool {

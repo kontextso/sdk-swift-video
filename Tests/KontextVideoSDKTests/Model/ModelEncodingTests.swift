@@ -39,9 +39,9 @@ struct ModelEncodingTests {
     }
 
     @Test func aUserIsSentExactlyAsGiven() throws {
-        let user = KontextVideo.User(id: "U-42", email: "  Viewer.Name@Example.COM ", emailHash: "AbC123==")
+        let user = KontextVideo.User(id: "U-42", email: "  Viewer.Name@Example.COM ", emailSha256: "AbC123==")
         let json = try Fixtures.encode(user)
-        let expected: [String: Any] = ["id": "U-42", "email": "  Viewer.Name@Example.COM ", "emailHash": "AbC123=="]
+        let expected: [String: Any] = ["id": "U-42", "email": "  Viewer.Name@Example.COM ", "emailSha256": "AbC123=="]
         #expect(NSDictionary(dictionary: json) == NSDictionary(dictionary: expected), "no trimming, no lowercasing: \(json)")
     }
 
@@ -69,14 +69,14 @@ struct ModelEncodingTests {
     }
 
     @Test func aUserSendsWhatIsSetAndLeavesEmptyStringsOut() throws {
-        let both = try Fixtures.encode(KontextVideo.User(id: "u1", email: "viewer@example.com", emailHash: "md5-or-anything"))
+        let both = try Fixtures.encode(KontextVideo.User(id: "u1", email: "viewer@example.com", emailSha256: "md5-or-anything"))
         #expect(both["id"] as? String == "u1" && both["email"] as? String == "viewer@example.com")
-        #expect(both["emailHash"] as? String == "md5-or-anything", "any hash function, sent as given")
-        let hashOnly = try Fixtures.encode(KontextVideo.User(id: "u2", emailHash: "abc"))
-        #expect(hashOnly.keys.sorted() == ["emailHash", "id"])
-        let empty = KontextVideo.User(id: "u3", email: "", emailHash: "")
+        #expect(both["emailSha256"] as? String == "md5-or-anything", "any hash function, sent as given")
+        let hashOnly = try Fixtures.encode(KontextVideo.User(id: "u2", emailSha256: "abc"))
+        #expect(hashOnly.keys.sorted() == ["emailSha256", "id"])
+        let empty = KontextVideo.User(id: "u3", email: "", emailSha256: "")
         #expect(try Fixtures.encode(empty) as? [String: String] == ["id": "u3"], "an empty email or hash is left out")
-        #expect(empty.emptyFields == ["email", "emailHash"])
+        #expect(empty.emptyFields == ["email", "emailSha256"])
         #expect(KontextVideo.User(id: "").emptyFields == ["id"])
         #expect(try Fixtures.encode(KontextVideo.User(id: "u4")) as? [String: String] == ["id": "u4"], "the id is always sent")
     }
@@ -109,7 +109,7 @@ struct ModelEncodingTests {
         let json = try Fixtures.encode(KontextVideo.User(id: "u1", email: "a@b.c"))
         #expect(json["id"] as? String == "u1")
         #expect(json["email"] as? String == "a@b.c")
-        #expect(json["emailHash"] == nil)
+        #expect(json["emailSha256"] == nil)
         #expect(json.count == 2, "no demographics: yob and gender are deprecated in OpenRTB 2.6")
     }
 

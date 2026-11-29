@@ -264,7 +264,7 @@ final class FrameBridge: NSObject {
             onEvent?(event)
         case .endThenDeliver(let event):
             Logger.debug("frame \(bidId.prefix(8)): ← \(event)")
-            // The page's own error; its close and skip end the page as plainly.
+            // The page's own error; its close ends the page as plainly.
             if case .error = event { failureCause = .page }
             end()
             onEvent?(event)

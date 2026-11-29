@@ -52,22 +52,29 @@ extension VideoAd {
             // How a page's close and skip end an ad, and why a linear ad's close can be a skip:
             //
             //   what the viewer does (linear ad)        message        result
-            //   taps Skip, after the skip offset        video.skip     `skip` beacon, .skipped
+            //   taps Skip, after the skip offset        video.skip     `skip` beacon; the end card shows, the ad goes on
+            //   closes the end card after a Skip        ad.close       `close` beacon, .closed
             //   taps Close before the video finished    ad.close       `skip` beacon, .skipped
             //   closes the end card after the video     ad.close       `close` beacon, .closed
             //   nothing: the video ended, no end card   ad.close       .completed, no `close` (nobody closed anything)
             //
             // For a video ad what counts is whether the viewer watched it to the end. Leaving early is a skip, through
-            // Skip or through Close alike, as video ad tracking counts it; `close` is for closing what already finished.
+            // Skip or through Close alike, as video ad tracking counts it; `close` is for closing the end card, after
+            // the video finished or after a Skip.
             // `isCompleted` is set only by the page's `complete` event, never by a close. Overlay and pause ads have no
             // "watch to the end": a close is .closed, or .resumed when it resumed the content.
-            let outcome = reason.outcome(isLinear: format == .linear, isCompleted: isCompleted)
+            let outcome = reason.outcome(isLinear: format == .linear, isCompleted: isCompleted, isSkipped: state.isSkipped)
             if outcome.endReason == .completed { state.markCompleted() }
             if let beacon = outcome.beacon { tracker.fire(beacon) }
             end(outcome.endReason)
         case .skip:
+            // Once: the page shows its end card and stays until the viewer closes it (`ad.close`, .closed).
+            guard !state.isSkipped, !isCompleted else { return }
+            state.markSkipped()
+            state.markVideoPlaying(false)
+            meter?.countsTime = false   // the end card is not the video playing
             tracker.record(event)
-            end(.skipped)
+            Logger.info("ad \(id.prefix(8)): skipped")
         case .video(let moment, _):
             Logger.debug("ad \(id.prefix(8)): video.\(moment.rawValue)")
             switch moment {

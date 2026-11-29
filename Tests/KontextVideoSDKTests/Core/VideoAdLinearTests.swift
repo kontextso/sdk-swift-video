@@ -81,7 +81,7 @@ struct VideoAdLinearTests {
         let (_, window) = try await presentLinear(ad, from: presenter)
         defer { window.isHidden = true; window.rootViewController = nil }
         send(ad, "video.start", ["playhead": 0])
-        send(ad, "video.skip", ["playhead": 1000])
+        send(ad, "ad.close", ["reason": "close"])
         #expect(presenter.dismissals == 1, "the SDK asked UIKit to dismiss")
         #expect(ad.hasEnded && delegate.endReasons.isEmpty, "didEnd waits for the dismissal")
         // The screen stays taken while the dismissal is pending: another ad cannot show over it.
@@ -143,7 +143,7 @@ struct VideoAdLinearTests {
         #expect(ad.meter?.verdict == .viewable)
         #expect(await waitUntil { self.harness.server.beacons.contains { $0.event == "viewable" } })
         // A genuine end later: dismissed once, one didEnd.
-        send(ad, "video.skip", ["playhead": 3000])
+        send(ad, "ad.close", ["reason": "close"])
         #expect(await waitUntil { delegate.endReasons == [.skipped] })
         await sleepMs(100)
         #expect(delegate.endReasons == [.skipped] && presenter.dismissals == 1)

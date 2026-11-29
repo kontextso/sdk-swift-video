@@ -63,7 +63,7 @@ struct FrameProtocolTableTests {
             ("ad.click", ["url": "https://brand.test"], ["ignore", "ignore", "deliver", "ignore"]),
             ("ad.open", ["url": "https://adchoices.test", "purpose": "adChoices"], ["ignore", "ignore", "deliver", "ignore"]),
             ("ad.close", ["reason": "close"], ["ignore", "ignore", "end", "ignore"]),
-            ("video.skip", ["playhead": 1000], ["ignore", "ignore", "end", "ignore"]),
+            ("video.skip", ["playhead": 1000], ["ignore", "ignore", "deliver", "ignore"]),
             ("video.start", [:], ["ignore", "ignore", "deliver", "ignore"]),
             ("video.firstQuartile", [:], ["ignore", "ignore", "deliver", "ignore"]),
             ("video.midpoint", [:], ["ignore", "ignore", "deliver", "ignore"]),
@@ -305,7 +305,7 @@ struct FrameProtocolTableTests {
         }
         let holds15 = kind(core.accept(message("video.mute"), from: main, now: 0)) == "deliver"
         #expect(holds15, "the viewer's, before start too")
-        let holds16 = kind(core.accept(message("video.skip"), from: main, now: 0)) == "end"
+        let holds16 = kind(core.accept(message("video.skip"), from: main, now: 0)) == "deliver"
         #expect(holds16, "a skip needs no start")
         var started = self.core(.shown, started: false)
         let holds17 = kind(started.accept(message("video.start"), from: main, now: 0)) == "deliver"
@@ -326,8 +326,10 @@ struct FrameProtocolTableTests {
         let holds2 = kind(core.accept(message("video.mute"), from: main, now: 0)) == "deliver"
             && kind(core.accept(message("video.unmute"), from: main, now: 0)) == "deliver"
         #expect(holds2, "the viewer's mute and unmute still count")
-        let holds3 = kind(core.accept(message("video.skip"), from: main, now: 0)) == "end"
-        #expect(holds3, "the page may still end")
+        let holds3 = kind(core.accept(message("video.skip"), from: main, now: 0)) == "ignore"
+        #expect(holds3, "nothing is left to skip")
+        let holds4 = kind(core.accept(message("ad.close", ["reason": "close"]), from: main, now: 0)) == "end"
+        #expect(holds4, "the page may still end")
     }
 
     @Test func aVideoLongerThanADayHasItsProgressPastADay() {

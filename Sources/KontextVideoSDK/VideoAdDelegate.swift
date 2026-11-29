@@ -95,15 +95,17 @@ extension VideoAd {
 
     /// How an ad on screen ended: who or what took it off the screen. Whether the creative ran to its
     /// end is a separate fact, `isCompleted`, so the same gesture gives the same reason in every format:
-    /// a linear ad whose end card the viewer closes is `.closed` with `isCompleted == true`.
+    /// a linear ad whose end card the viewer closes is `.closed`, with `isCompleted == true` when the video ran
+    /// to its end and `false` when the viewer skipped it.
     public enum EndReason: Sendable, Equatable {
         /// The ad ended by itself, nobody touched it: an overlay's `duration` elapsed and the SDK removed
         /// it; a linear ad without an end card ended after its video completed.
         case completed
-        /// The viewer tapped a linear ad's Skip (or close) before the video ended.
+        /// A linear ad left before its video ended, with no end card shown. A tap on Skip is not this: it
+        /// shows the end card, and closing that is `.closed`.
         case skipped
         /// The viewer tapped the ad's close control: an overlay's or pause card's ✕ (a pause ad's ✕ leaves
-        /// the content paused; Resume is `.resumed`), or a linear ad's end card ✕ after the video completed.
+        /// the content paused; Resume is `.resumed`), or a linear ad's end card ✕, after the video completed or after a Skip.
         case closed
         /// The viewer tapped Resume on a full-screen pause ad.
         case resumed

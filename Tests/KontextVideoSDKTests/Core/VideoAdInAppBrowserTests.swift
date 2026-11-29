@@ -352,7 +352,7 @@ struct VideoAdInAppBrowserTests {
         let fired = await beacons()
         #expect(fired.filter { $0 == "click" }.count == 1 && !fired.contains("pause") && !fired.contains("resume"),
                 "the click once; pause and resume only as the page reports them: \(fired)")
-        send(ad, "video.skip", ["playhead": 3000])
+        send(ad, "ad.close", ["reason": "close"])
         #expect(await waitUntil { delegate.endReasons == [.skipped] })
     }
 }

@@ -59,7 +59,7 @@ struct FrameStateTableTests {
         "ad.click": [.drop, .drop, .deliver, .drop],
         "ad.open": [.drop, .drop, .deliver, .drop],
         "ad.close": [.drop, .drop, .end, .drop],
-        "video.skip": [.drop, .drop, .end, .drop],
+        "video.skip": [.drop, .drop, .deliver, .drop],
         "video.start": [.drop, .drop, .deliver, .drop],
         "video.firstQuartile": [.drop, .drop, .deliver, .drop],
         "video.midpoint": [.drop, .drop, .deliver, .drop],

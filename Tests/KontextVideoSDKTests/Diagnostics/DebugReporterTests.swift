@@ -97,7 +97,7 @@ struct DebugReporterTests {
         // Canaries in every private field, then a request and its answer, which report the most.
         harness.server.on("/v2/config", .json(Fixtures.initEnabled(reportDebug: true)))
         _ = await harness.initialize()
-        KontextVideo.shared.user = KontextVideo.User(id: "canary-user-id", email: "canary@viewer.test", emailHash: "canary-hash")
+        KontextVideo.shared.user = KontextVideo.User(id: "canary-user-id", email: "canary@viewer.test", emailSha256: "canary-hash")
         KontextVideo.shared.regulatory = KontextVideo.Regulatory(gdprConsent: "canary-tc-string", gpp: "canary-gpp", usPrivacy: "canary-usp")
         let ads = harness.player.ads(for: .init(id: "ep", language: "en", title: "canary-title"))
         harness.serve(Fixtures.ad(id: "img-priv"))

@@ -19,17 +19,17 @@ extension KontextVideo {
         /// function: SHA-256 of the trimmed, lowercased address is what we suggest, and we support the
         /// one you already use; tell us which. When `email` is set too, both are sent and the server
         /// matches on `email`. Never sent for a child (COPPA).
-        public let emailHash: String?
+        public let emailSha256: String?
 
         /// `id` is required; set what else you know.
         public init(
             id: String,
             email: String? = nil,
-            emailHash: String? = nil
+            emailSha256: String? = nil
         ) {
             self.id = id
             self.email = email
-            self.emailHash = emailHash
+            self.emailSha256 = emailSha256
         }
     }
 }

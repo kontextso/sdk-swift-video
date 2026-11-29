@@ -140,7 +140,7 @@ struct VideoAdPlacementTests {
         #expect(await waitUntil { exposures.first.map { $0 > 0 } == true }, "the first real measurement: \(exposures)")
         ad.bridge.webView.removeFromSuperview()
         #expect(await waitUntil { exposures.count >= 2 && exposures.last == 0 }, "a real 0 later still goes out: \(exposures)")
-        ad.bridge.receive(["bidId": ad.id, "type": "video.skip", "playhead": 1000], from: sender)
+        ad.bridge.receive(["bidId": ad.id, "type": "ad.close", "reason": "close"], from: sender)
     }
 
     @Test func showRefusesAViewTheViewerCannotSee() async throws {

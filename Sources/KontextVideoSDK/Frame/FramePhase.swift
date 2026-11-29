@@ -4,7 +4,7 @@
 ///
 /// ```
 /// loading ──ad.loaded──► loaded ──show──► shown
-///    └──────────────────────┴───────────────┴──► ended   (an error, the page's close or skip, the SDK's hide)
+///    └──────────────────────┴───────────────┴──► ended   (an error, the page's close, the SDK's hide)
 /// ```
 enum FramePhase: Sendable {
     case loading
