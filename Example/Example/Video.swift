@@ -17,17 +17,20 @@ struct Video: Identifiable {
 
     static let all: [Video] = [
         Video(id: "demo-overlay", title: "Revenge of the Heiress", format: .overlay,
-              page: "freeEpisodes", cover: [.orange, .red], url: clip,
+              page: "bottomOverlay", cover: [.orange, .red], url: clip,
               caption: "An overlay after 3 s of playing; pausing ends it"),
         Video(id: "demo-overlay-top", title: "Midnight Vows", format: .overlay,
-              page: "freeEpisodesTop", cover: [.yellow, .orange], url: clip,
+              page: "topOverlay", cover: [.yellow, .orange], url: clip,
               caption: "An overlay after 3 s of playing, placed as its page's configuration says (the top, for example); pausing ends it"),
         Video(id: "demo-linear", title: "The CEO's Secret", format: .linear,
-              page: "unlock", cover: [.pink, .purple], url: clip,
+              page: "linear", cover: [.pink, .purple], url: clip,
               caption: "A linear ad after 3 s of playing"),
         Video(id: "demo-pause", title: "Moonlit Contract", format: .pause,
-              page: "firstEpisode", cover: [.indigo, .blue], url: clip,
-              caption: "Tap to pause: a pause ad shows, a card or the whole player as its page's configuration says; tap again, or the ad's Resume, to play on"),
+              page: "pause", cover: [.indigo, .blue], url: clip,
+              caption: "Tap to pause: a pause ad shows, the whole player on this page; tap again, or the ad's Resume, to play on"),
+        Video(id: "demo-pause-card", title: "Second Chance Bride", format: .pause,
+              page: "pauseCard", cover: [.teal, .green], url: clip,
+              caption: "Tap to pause: a pause ad shows, a card over the paused video on this page; tap again to play on"),
     ]
 
     /// Its ad shows while the content is paused.
