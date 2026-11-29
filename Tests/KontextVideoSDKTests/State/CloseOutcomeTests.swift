@@ -24,8 +24,13 @@ struct CloseOutcomeTests {
         ]
         #expect(rows.count == 12, "every reason × linear × completed")
         for (reason, isLinear, isCompleted, beacon, endReason) in rows {
-            let outcome = reason.outcome(isLinear: isLinear, isCompleted: isCompleted)
+            let outcome = reason.outcome(isLinear: isLinear, isCompleted: isCompleted, isSkipped: false)
             #expect(outcome.beacon == beacon && outcome.endReason == endReason, "\(reason), linear \(isLinear), completed \(isCompleted)")
         }
+    }
+
+    @Test func aLinearAdsEndCardClosedAfterASkipIsAClose() {
+        let outcome = FrameEvent.CloseReason.close.outcome(isLinear: true, isCompleted: false, isSkipped: true)
+        #expect(outcome.beacon == "close" && outcome.endReason == .closed)
     }
 }

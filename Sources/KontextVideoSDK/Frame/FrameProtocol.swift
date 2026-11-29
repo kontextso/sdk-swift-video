@@ -22,7 +22,8 @@ import Foundation
 ///   ad.loaded         loaded      ignore      ignore                   ignore
 ///   ad.click, ad.open ignore      ignore      deliver (touch, scheme)  ignore
 ///   ad.close          ignore      ignore      endThenDeliver           ignore
-///   video.skip        ignore      ignore      endThenDeliver           ignore
+///   video.skip        ignore      ignore      deliver (once, and not   ignore
+///                                             after complete)
 ///   video.start       ignore      ignore      deliver                  ignore
 ///   other video.*     ignore      ignore      deliver after start      ignore
 ///                                             (and before complete:
@@ -48,7 +49,7 @@ struct FrameProtocol {
         case loaded
         /// The event goes to the ad.
         case deliver(FrameEvent)
-        /// The page ends (its close, its skip, its error): the shell ends the bridge, then delivers.
+        /// The page ends (its close, its error): the shell ends the bridge, then delivers.
         case endThenDeliver(FrameEvent)
     }
 
@@ -78,9 +79,9 @@ struct FrameProtocol {
     private(set) var state: FramePhase = .loading
     /// `video.start` arrived: the video's progress, quartiles, pause, resume and complete count only after it.
     private var isVideoStarted = false
-    /// `video.complete` was delivered: the video is over, and only the viewer's mute and unmute still count. A late
+    /// `video.complete` or `video.skip` was delivered: the video is over, and only the viewer's mute and unmute still count. A late
     /// start or resume would restart the video's dwell and fire pause and resume beacons for a video that ended.
-    private var isVideoCompleted = false
+    private var isVideoOver = false
     /// A page that broke the message contract is reported once: a loop of bad messages is one fault.
     private var hasReportedViolation = false
     /// One tap opens one URL: clicks, opens and navigations out share it.
@@ -129,8 +130,11 @@ struct FrameProtocol {
             guard state == .shown else { return .ignore }
             return .endThenDeliver(.close(reason: message.reason.flatMap(FrameEvent.CloseReason.init(rawValue:)) ?? .close))
         case "video.skip":
-            guard state == .shown else { return .ignore }
-            return .endThenDeliver(.skip(playhead: playhead))
+            // The page stays: it shows its end card, and the card's close ends the ad. The video is over, as after
+            // its complete: only mute and unmute count from here.
+            guard state == .shown, !isVideoOver else { return .ignore }
+            isVideoOver = true
+            return .deliver(.skip(playhead: playhead))
         case let type where type.hasPrefix("video."):
             return acceptVideo(type, message, playhead: playhead)
         case "ad.error":
@@ -173,12 +177,12 @@ struct FrameProtocol {
         switch type {
         case "video.complete":
             if let dropped = droppedBeforeStart(type) { return dropped }
-            guard !isVideoCompleted else { return .ignore }
-            isVideoCompleted = true
+            guard !isVideoOver else { return .ignore }
+            isVideoOver = true
             return .deliver(.complete(playhead: playhead))
         case "video.progress":
             if let dropped = droppedBeforeStart(type) { return dropped }
-            guard !isVideoCompleted else { return .ignore }
+            guard !isVideoOver else { return .ignore }
             // A checkpoint in milliseconds within the video (a day when its length is not known), a fraction
             // rounded to the nearest; anything else would fire every checkpoint early.
             guard let raw = message.offset, raw.isFinite, (0...Double(max(Self.dayMs, playheadLimitMs))).contains(raw) else {
@@ -189,7 +193,7 @@ struct FrameProtocol {
             guard let event = FrameEvent.VideoEvent(rawValue: name) else { return .drop(log: "unknown message \(type) dropped") }
             // `video.start` opens the video; mute and unmute are the viewer's and may come while it still loads,
             // or after it completed; the rest need the start before them and nothing after the complete.
-            if isVideoCompleted, event != .mute, event != .unmute { return .ignore }
+            if isVideoOver, event != .mute, event != .unmute { return .ignore }
             switch event {
             case .start: isVideoStarted = true
             case .mute, .unmute: break

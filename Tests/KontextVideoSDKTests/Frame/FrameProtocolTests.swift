@@ -172,13 +172,17 @@ struct FrameProtocolTests {
         #expect(page.state == .shown, "the end card may follow")
     }
 
-    @Test func skipEndsThePage() {
+    @Test func skipKeepsThePageForItsEndCard() {
         let (page, recorder) = makePage(isVideo: true)
         shown(page)
         page.receive(message("video.skip", ["playhead": 4321]), from: main)
         guard case .skip(let playhead) = recorder.last else { Issue.record("expected skip"); return }
         #expect(playhead == 4321)
-        #expect(page.state == .ended)
+        #expect(page.state == .shown, "the end card follows")
+        let delivered = recorder.events.count
+        page.receive(message("video.firstQuartile", ["playhead": 5000]), from: main)
+        page.receive(message("video.skip", ["playhead": 5000]), from: main)
+        #expect(recorder.events.count == delivered, "the video is over: nothing of it counts after a skip")
     }
 
     @Test func errorBeforeLoadedUsesTheLoadCodeWhenThePageGivesNone() {
@@ -225,12 +229,12 @@ struct FrameProtocolTests {
         guard case .complete = recorder.last else { Issue.record("expected complete"); return }
     }
 
-    @Test func skipBeforeStartStillEndsTheAd() {
+    @Test func skipBeforeStartIsDelivered() {
         let (page, recorder) = makePage(isVideo: true)
         shown(page)
         page.receive(message("video.skip"), from: main)
         guard case .skip = recorder.last else { Issue.record("expected skip"); return }
-        #expect(page.state == .ended)
+        #expect(page.state == .shown)
     }
 
     @Test func thePlayheadIsCappedAtTheVideosDurationAndTheGrace() {

@@ -89,19 +89,21 @@ struct VideoAdTests {
     @Test func overlayAdExposesSeconds() async throws {
         let (ad, _, _) = try await makeAd(Fixtures.ad(id: "o1", format: "overlay", position: "bottom", duration: 6000))
         #expect(ad.format == .overlay)
-        #expect(ad.descriptor.position == .bottom)
+        #expect(ad.position == .bottom)
         #expect(ad.duration == 6)
         #expect(ad.isReady)
     }
 
     @Test func linearAdExposesVideoFacts() async throws {
         let (ad, _, _) = try await makeAd(Fixtures.linearAd(id: "i1", duration: 15_000, skipOffset: 5000))
-        #expect(ad.descriptor.position == nil)
+        #expect(ad.position == nil, "a linear ad has no position")
         #expect(ad.descriptor.size == nil)
         #expect(ad.duration == 15)
         #expect(ad.descriptor.skipOffset == 5)
-        let (fullscreen, _, _) = try await makeAd(Fixtures.pauseFullscreenAd(id: "p2"))
-        #expect(fullscreen.descriptor.position == .fullscreen)
+        let (fullscreen, _, _) = try await makeAd(Fixtures.fullscreenPauseAd(id: "p2"))
+        #expect(fullscreen.format == .pause && fullscreen.position == .fullscreen, "the whole player, known before show")
+        let (card, _, _) = try await makeAd(Fixtures.ad(id: "p2c", position: "top"))
+        #expect(card.format == .pause && card.position == .top)
         #expect(fullscreen.descriptor.size == nil)
     }
 
@@ -163,7 +165,7 @@ struct VideoAdTests {
     }
 
     @Test func fullscreenPauseAdFillsThePlayer() async throws {
-        let (ad, _, _) = try await makeAd(Fixtures.pauseFullscreenAd(id: "p6"))
+        let (ad, _, _) = try await makeAd(Fixtures.fullscreenPauseAd(id: "p6"))
         try ad.show(in: harness.player.view)
         let frame = try #require(adFrame(in: harness.player.view))
         #expect(frame == harness.player.view.bounds)
@@ -366,14 +368,14 @@ struct VideoAdTests {
     }
 
     @Test func resumeEndsWithResumed() async throws {
-        let (ad, delegate, _) = try await makeAd(Fixtures.pauseFullscreenAd(id: "p13"))
+        let (ad, delegate, _) = try await makeAd(Fixtures.fullscreenPauseAd(id: "p13"))
         try ad.show(in: harness.player.view)
         send(ad, "ad.close", ["reason": "resume"])
         #expect(delegate.endReasons == [.resumed])
     }
 
     @Test func aPauseAdsVideoCompletingDoesNotChangeHowItsCloseEnds() async throws {
-        let (ad, delegate, _) = try await makeAd(Fixtures.pauseFullscreenAd(id: "p13v", creative: "video"))
+        let (ad, delegate, _) = try await makeAd(Fixtures.fullscreenPauseAd(id: "p13v", creative: "video"))
         try ad.show(in: harness.player.view)
         send(ad, "video.start", ["playhead": 0])
         send(ad, "video.complete", ["playhead": 6000])
@@ -486,7 +488,7 @@ struct VideoAdTests {
         send(ad, "video.firstQuartile", ["playhead": 2500])
         #expect(!ad.hasEnded, "still running")
         // A genuine end later: exactly one didEnd.
-        send(ad, "video.skip", ["playhead": 3000])
+        send(ad, "ad.close", ["reason": "close"])
         #expect(await waitUntil { delegate.endReasons == [.skipped] })
         await sleepMs(100)
         #expect(delegate.endReasons == [.skipped], "one terminal callback")
@@ -654,14 +656,18 @@ struct VideoAdTests {
         #expect(delegate.endReasons == [.completed] && ad.isCompleted)
     }
 
-    @Test func skipEndsWithSkipped() async throws {
+    @Test func aSkipKeepsTheAdOnItsEndCardAndClosingThatEndsItClosed() async throws {
         let (ad, delegate, _) = try await makeAd(Fixtures.linearAd(id: "i7"))
         try presentLinear(ad)
         send(ad, "video.start", ["playhead": 0])
         send(ad, "video.skip", ["playhead": 6000])
-        #expect(await waitUntil { delegate.endReasons == [.skipped] })
+        #expect(await harness.beaconArrives("skip"))
+        #expect(!ad.hasEnded && delegate.endReasons.isEmpty, "the end card is on screen")
+        send(ad, "ad.close", ["reason": "close"])
+        #expect(await waitUntil { delegate.endReasons == [.closed] })
+        #expect(!ad.isCompleted, "skipped, not watched to the end")
         let fired = await beacons()
-        #expect(fired.contains("skip"))
+        #expect(fired.filter { $0 == "skip" }.count == 1 && fired.contains("close"), "one skip, then the close: \(fired)")
         #expect(!fired.contains("overlayViewDuration"), "linear ads have no view duration")
         #expect(harness.server.beacons.first { $0.event == "skip" }?.query["aph"] == "00:00:06.000")
     }
@@ -678,7 +684,7 @@ struct VideoAdTests {
         #expect(presented.prefersStatusBarHidden)
         ad.reachedScreen()   // UIKit's completion
         send(ad, "video.start", ["playhead": 0])
-        send(ad, "video.skip", ["playhead": 1000])
+        send(ad, "ad.close", ["reason": "close"])
         #expect(await waitUntil { delegate.endReasons == [.skipped] })
         // The package test runner has no window scene, so UIKit never finishes a transition here; the
         // SDK's request to dismiss is what can be checked. The example's --demo run covers the real thing.
@@ -844,7 +850,7 @@ struct VideoAdTests {
         #expect(await waitUntil { self.harness.server.beacons.contains { $0.event == "skip" } })
         let fired = await beacons()
         #expect(fired.filter { $0 == "progress" }.count == 1, "the 5000 ms checkpoint the skip passed, once: \(fired)")
-        #expect(late.hasEnded)
+        #expect(!late.hasEnded, "a skip leaves the end card on screen")
     }
 
     @Test func aSkipBeforeTheCheckpointFiresNoProgress() async throws {
@@ -923,7 +929,7 @@ struct VideoAdTests {
         ad.dismiss()
         #expect(assertions.all.count == 1, "stops a debug build: \(assertions.all)")
         #expect(delegate.endReasons.isEmpty, "still on screen")
-        send(ad, "video.skip", ["playhead": 1000])
+        send(ad, "ad.close", ["reason": "close"])
         #expect(await waitUntil { delegate.endReasons == [.skipped] })
     }
 

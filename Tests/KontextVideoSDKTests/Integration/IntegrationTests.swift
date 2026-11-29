@@ -237,8 +237,10 @@ struct IntegrationTests {
         ad.reachedScreen()
         #expect(await waitUntil { delegate.events.contains("impression") })
         await inPage(ad, "window.skip(1500)")
-        #expect(await waitUntil { delegate.endReasons == [.skipped] })
         #expect(await waitUntil { self.events(for: "vid-skip").contains("skip") })
+        #expect(!ad.hasEnded, "the end card is on screen")
+        await inPage(ad, "window.closeEndCard()")
+        #expect(await waitUntil { delegate.endReasons == [.closed] })
         #expect(harness.server.beacons.first { $0.bidId == "vid-skip" && $0.event == "skip" }?.query["aph"] == "00:00:01.500")
         #expect(!events(for: "vid-skip").contains("complete"))
     }
@@ -340,9 +342,9 @@ struct IntegrationTests {
         let next = VideoAds(content: .init(id: "100001-7", language: "en"))
         harness.serve(Fixtures.linearAd(id: "vid-next"))
         try await next.format(.linear).load()
-        let player = harness.server.requests(to: "/v2/video/ads").last?.body?["player"] as? [String: Any]
+        let player = harness.server.requests(to: "/v2/preload").last?.body?["player"] as? [String: Any]
         #expect(player?["playhead"] as? Int == 0, "the player's 80 s belong to the current episode")
-        #expect((harness.server.requests(to: "/v2/video/ads").last?.body?["video"] as? [String: Any])?["id"] as? String == "100001-7")
+        #expect((harness.server.requests(to: "/v2/preload").last?.body?["video"] as? [String: Any])?["id"] as? String == "100001-7")
         withExtendedLifetime(current) {}
     }
 
