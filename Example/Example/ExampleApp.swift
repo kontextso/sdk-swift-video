@@ -4,10 +4,11 @@ import SwiftUI
 @main
 struct ExampleApp: App {
     init() {
-        // Put your publisher token here: Kontext gives you a `{publisher}-dev` one for development.
+        // `example-dev` is this example's own token: it gets test ads only. In your app, put your publisher token
+        // here: Kontext gives you a `{publisher}-dev` one for development.
         // The SDK asks for App Tracking Transparency right before its first ads request; the IDFA raises fill.
         let configuration = KontextVideo.Configuration(
-            publisherToken: "YOUR_PUBLISHER_TOKEN",
+            publisherToken: "example-dev",
             requestTrackingAuthorization: true,
             logLevel: .debug
         )
