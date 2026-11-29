@@ -572,12 +572,13 @@ struct DecodingTests {
         }
     }
 
-    @Test func anErrorItemIsSummarizedByTitleThenDetailThenCode() throws {
+    @Test func anErrorItemIsSummarizedByTitleAndDetailElseCode() throws {
         let decodeItems = { (items: [[String: Any]]) in try self.decode(ErrorResponse.self, ["errors": items]).errors.map(\.summary) }
-        #expect(try decodeItems([["title": "T", "detail": "D", "code": "C"]]) == ["T"])
+        #expect(try decodeItems([["title": "T", "detail": "D", "code": "C"]]) == ["T: D"], "the kind of problem, then what is wrong this time")
+        #expect(try decodeItems([["title": "T", "code": "C"]]) == ["T"])
         #expect(try decodeItems([["detail": "D", "code": "C"]]) == ["D"], "detail when there is no title")
         #expect(try decodeItems([["code": "C"]]) == ["C"])
-        #expect(try decodeItems([["title": "", "detail": "D"]]) == [""], "an empty title is shown as it is: the server's bug made visible")
+        #expect(try decodeItems([["title": "", "detail": "D"]]) == [": D"], "an empty title is shown as it is: the server's bug made visible")
         #expect(try decodeItems([[:]]) == [nil])
         #expect(throws: DecodingError.self, "a non-object entry fails the body; the client then reports the status alone") {
             try self.decode(ErrorResponse.self, ["errors": [["title": "T"], "junk"]])
