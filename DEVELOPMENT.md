@@ -38,7 +38,7 @@ sdk-swift-video/
 ├── Sources/KontextVideoTTSDK/   the optional KontextVideoTTSDK product: ads.track(ttVideoEngine:), TTSDK read through Objective-C (see its README)
 ├── Tests/KontextVideoSDKTests/   Swift Testing suites, one per source file, plus the whole flows (see Tests)
 ├── Example/                 SwiftUI app with a real AVPlayer; `project.yml` for XcodeGen, the .xcodeproj is generated
-├── .github/workflows/      ci.yml, the five CI jobs; release-consumer.yml, the release as a publisher resolves it (see CI)
+├── .github/workflows/      ci.yml, the six CI jobs; release-consumer.yml, the release as a publisher resolves it (see CI)
 ├── Extras/ReleaseCheck/     a publisher's package on the released tag, built by release-consumer.yml (see its README)
 ├── Package.swift            SPM manifest; KontextKit up to the next minor
 ├── AGENTS.md                guidance for coding agents (CLAUDE.md only imports it)
@@ -227,6 +227,8 @@ the example app against the mock covers the real presentation and dismissal.
 - **Test (iOS 15)**: the same tests on an iPhone 13 with iOS 15.5, downloaded from Apple on every run. iOS 14, the
   SDK's minimum, cannot run on GitHub's runners: macos-14, the last image with Xcode 15, is retired, and Xcode
   16 and 26 run iOS 15 or later simulators only. iOS 15.5 is the oldest a runner can test.
+- **No forbidden scheme in the binary**: a Release build for devices, then `scripts/check-binary-strings.sh`, which
+  fails when the binary names a URL scheme App Review rejects a host app for.
 - **Release tag matches SDKInfo.version**: on a tag push only; fails when the tag and `SDKInfo.version` differ,
   or when `CHANGELOG.md` has no `## <tag>` section.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+### Fixed
+* The SDK's binary no longer contains the name of the enterprise app install scheme (`itms-services`), nor those of the Settings app (`prefs`, `app-prefs`). The SDK never opened them: it named them in the list of links an ad may not open, and an app with the SDK was rejected by App Review under guideline 2.5.2. An ad still cannot open them; they are now refused by pattern, so every `itms-` link but the App Store's own (`itms-apps`, `itms-appss`) and every scheme ending in `prefs` is refused.
+
 ## 0.4.0
 ### Breaking
 * `KontextVideo.User.keywords` is removed: a viewer is `id`, `email` and `emailSha256`. Drop the argument from the initializer. A video's own `Content.keywords` stay.
