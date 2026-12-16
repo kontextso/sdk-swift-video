@@ -19,23 +19,32 @@ import Foundation
 enum LinkOpener {
     /// Schemes a tap never opens, whatever the page says. The URL comes from whoever bought the ad, and
     /// `UIApplication.open` hands it to the app registered for it: these call, message or install something
-    /// without a page in between (`tel:`, `sms:`, `facetime:`, an enterprise app install through
-    /// `itms-services:`, a shortcut, the Settings app), or lead nowhere a viewer could go: `intent:` is an
-    /// Android launch link with no meaning on iOS, and `javascript:`, `data:`, `file:`, `blob:` and `about:`
-    /// would run or load in place.
+    /// without a page in between (`tel:`, `sms:`, `facetime:`, a shortcut), or lead nowhere a viewer could go:
+    /// `intent:` is an Android launch link with no meaning on iOS, and `javascript:`, `data:`, `file:`, `blob:`
+    /// and `about:` would run or load in place. The enterprise-install and Settings schemes are refused too, by
+    /// `isRefusedFamily`: their names must not be in this list.
     static let refusedSchemes: Set<String> = [
-        "tel", "telprompt", "sms", "mms", "facetime", "facetime-audio", "itms-services", "shortcuts",
-        "app-settings", "prefs", "app-prefs", "x-apple-reminderkit", "x-apple-health",
+        "tel", "telprompt", "sms", "mms", "facetime", "facetime-audio", "shortcuts",
+        "app-settings", "x-apple-reminderkit", "x-apple-health",
         "intent", "javascript", "data", "file", "blob", "about",
     ]
 
     /// A space or a control character makes a link unusable (iOS 17 would encode it and open something else).
     private static let unusableCharacters = CharacterSet.whitespacesAndNewlines.union(.controlCharacters)
 
+    /// Schemes refused by their shape, never by name: every `itms-` scheme but the App Store's own (an enterprise
+    /// app install), and every one ending in `prefs` (the Settings app).
+    ///
+    /// Why: a host app was rejected by App Review (guideline 2.5.2) for installing apps while the install scheme's
+    /// name was in the SDK's binary only to be refused. CI checks that the names stay out of the Release build.
+    private static func isRefusedFamily(_ scheme: String) -> Bool {
+        (scheme.hasPrefix("itms-") && !LinkRoute.storeSchemes.contains(scheme)) || scheme.hasSuffix("prefs")
+    }
+
     /// A link that may open: one with a scheme that is not refused.
     static func isAllowed(_ target: URL) -> Bool {
         guard let scheme = target.scheme?.lowercased() else { return false }
-        return !refusedSchemes.contains(scheme)
+        return !refusedSchemes.contains(scheme) && !isRefusedFamily(scheme)
     }
 
     /// A link the page sent, if usable: no space or control character, and a host for a web link, as on Android.

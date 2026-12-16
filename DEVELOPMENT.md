@@ -38,7 +38,7 @@ sdk-swift-video/
 ├── Sources/KontextVideoTTSDK/   the optional KontextVideoTTSDK product: ads.track(ttVideoEngine:), TTSDK read through Objective-C (see its README)
 ├── Tests/KontextVideoSDKTests/   Swift Testing suites, one per source file, plus the whole flows (see Tests)
 ├── Example/                 SwiftUI app with a real AVPlayer; `project.yml` for XcodeGen, the .xcodeproj is generated
-├── .github/workflows/      ci.yml, the five CI jobs; release-consumer.yml, the release as a publisher resolves it (see CI)
+├── .github/workflows/      ci.yml, the six CI jobs; release-consumer.yml, the release as a publisher resolves it (see CI)
 ├── Extras/ReleaseCheck/     a publisher's package on the released tag, built by release-consumer.yml (see its README)
 ├── Package.swift            SPM manifest; KontextKit up to the next minor
 ├── AGENTS.md                guidance for coding agents (CLAUDE.md only imports it)

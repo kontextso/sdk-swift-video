@@ -108,7 +108,7 @@ linear, one pause); the overlay and linear ads show 3 s in, a pause ad when the 
   idea is spatial, a flow or a decision; where it fits: who uses it and what it hands off to. The main function of a
   file with a multi-step flow gets numbered step comments (`// 1. …`, `// 2. …`). Small, obvious files get only the
   first line. Never repeat what the code says; explain what it cannot. The reference is `Screen/InlineAdView.swift`.
-- Commit directly to `main`; no feature branches. Push and watch CI (it runs five jobs; see DEVELOPMENT.md).
+- Commit directly to `main`; no feature branches. Push and watch CI (it runs six jobs; see DEVELOPMENT.md).
 - The lifecycle guarantee is sacred: after a successful `show`, exactly one `didEnd`, whoever ended it; nothing is
   delivered through the delegate before `show`. `VideoAd.end(_:)` is the only terminal path.
 - One source of truth: every fact of an ad's life is in `AdState` (`State/AdState.swift`), every fact of the SDK's

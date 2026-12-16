@@ -14,12 +14,12 @@ struct LinkOpenerTests {
     private let browser = InAppBrowser { nil }
 
     @Test func refusedSchemesAndTheRest() {
-        let refused = ["tel:+15555550100", "TEL:1", "sms:1", "facetime:1", "itms-services://?action=x", "intent://x",
-                       "javascript:alert(1)", "data:text/html,hi", "file:///etc/passwd", "about:blank", "app-prefs:root"]
+        let refused = ["tel:+15555550100", "TEL:1", "sms:1", "facetime:1", "itms-services://?action=x", "ITMS-Services://?action=x", "intent://x",
+                       "javascript:alert(1)", "data:text/html,hi", "file:///etc/passwd", "about:blank", "app-prefs:root", "prefs:root"]
         for raw in refused {
             #expect(!LinkOpener.isAllowed(URL(string: raw)!), "\(raw)")
         }
-        for raw in ["https://brand.test", "http://brand.test", "itms-apps://apps.apple.com/app/id1", "brandapp://offer", "hostapp://premium"] {
+        for raw in ["https://brand.test", "http://brand.test", "itms-apps://apps.apple.com/app/id1", "itms-appss://apps.apple.com/app/id1", "brandapp://offer", "hostapp://premium"] {
             #expect(LinkOpener.isAllowed(URL(string: raw)!), "\(raw)")
         }
         #expect(!LinkOpener.isAllowed(URL(string: "no-scheme")!), "a link without a scheme leads nowhere")

@@ -111,6 +111,29 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             | grep -E "✔|✘|Test run|error:|TEST (SUCCEEDED|FAILED)|Fatal error|precondition|Crash|crashed|Restarting after|exited abnormally|Terminating app"
 
+  # App Review rejects a host app for the name of a forbidden scheme in its binary, even one the SDK only refuses
+  # (LinkOpener.isRefusedFamily). Checked on the Release build for devices, which is what publishers ship.
+  binary-strings:
+    name: No forbidden scheme in the binary
+    runs-on: macos-15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for release
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -scheme KontextVideoSDK-Package \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            > xcodebuild.log 2>&1 || (tail -100 xcodebuild.log; exit 1)
+      - name: Look for the names
+        run: scripts/check-binary-strings.sh build/Build/Products/Release-iphoneos
+
   # A release tag must be the version the SDK reports (SDKInfo.version), or publishers see one
   # version on GitHub and another in our logs; and the CHANGELOG, which is the release note, needs its section.
   release-tag:
