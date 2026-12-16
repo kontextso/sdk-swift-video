@@ -227,6 +227,8 @@ the example app against the mock covers the real presentation and dismissal.
 - **Test (iOS 15)**: the same tests on an iPhone 13 with iOS 15.5, downloaded from Apple on every run. iOS 14, the
   SDK's minimum, cannot run on GitHub's runners: macos-14, the last image with Xcode 15, is retired, and Xcode
   16 and 26 run iOS 15 or later simulators only. iOS 15.5 is the oldest a runner can test.
+- **No forbidden scheme in the binary**: a Release build for devices, then `scripts/check-binary-strings.sh`, which
+  fails when the binary names a URL scheme App Review rejects a host app for.
 - **Release tag matches SDKInfo.version**: on a tag push only; fails when the tag and `SDKInfo.version` differ,
   or when `CHANGELOG.md` has no `## <tag>` section.
 
